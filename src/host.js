@@ -479,8 +479,12 @@ export default {
       const entry = { ...configured, id: model.id }
       if (entry.name === undefined || entry.name === previous?.name) entry.name = model.name
       const configuredInput = configured?.input
+      // DSH 把空的 input 列表当「没声明」处理（回退路由的 defaultInput），
+      // 而设置层落盘时会给没写的模型补一个 input: []。这种空表不能当成
+      // 用户的选择，否则老绑定升级后永远拿不到目录里的 image。
+      const inputPinned = Array.isArray(configuredInput) && configuredInput.length > 0
       if (Array.isArray(model.input) && model.input.length > 0) {
-        if (configuredInput === undefined || isDeepStrictEqual(configuredInput, previous?.input)) {
+        if (!inputPinned || isDeepStrictEqual(configuredInput, previous?.input)) {
           entry.input = [...model.input]
         }
       } else if (Array.isArray(model.supportedWireEfforts)) {
